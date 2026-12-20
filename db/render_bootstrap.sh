@@ -31,28 +31,58 @@ set -euo pipefail
 
 echo "[render-bootstrap] Starting..."
 
+# Normalise DATABASE_URL:
+# - Supabase dashboard sometimes provides postgres:// (not postgresql://)
+# - Supabase pooler/direct URLs may need sslmode=require; add it when missing.
+DATABASE_URL="$(python3 - <<'PYURL'
+import os
+from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
+
+url = os.environ["DATABASE_URL"].strip()
+if url.startswith("postgres://"):
+    url = "postgresql://" + url[len("postgres://"):]
+parsed = urlparse(url)
+host = (parsed.hostname or "").lower()
+qs = parse_qs(parsed.query)
+if "supabase" in host and "sslmode" not in qs:
+    qs["sslmode"] = ["require"]
+    url = urlunparse(parsed._replace(query=urlencode(qs, doseq=True)))
+    print("[render-bootstrap] Added sslmode=require for Supabase host.", flush=True)
+print(url, end="")
+PYURL
+)"
+export DATABASE_URL
+
 # Wait for Postgres to be ready
-python3 -c "
+python3 - <<'PYWAIT'
 import os, time, psycopg2
-url = os.environ['DATABASE_URL']
+
+url = os.environ["DATABASE_URL"]
+last_err = None
 for i in range(30):
     try:
         conn = psycopg2.connect(url)
         conn.close()
-        print('[render-bootstrap] Postgres is ready.')
+        print("[render-bootstrap] Postgres is ready.")
         break
     except Exception as e:
-        print(f'[render-bootstrap] Waiting for Postgres... ({i+1}/30)')
+        last_err = e
+        # Print the real error so deploy logs show auth/SSL/DNS issues.
+        print(f"[render-bootstrap] Waiting for Postgres... ({i+1}/30): {e}")
         time.sleep(2)
 else:
-    print('[render-bootstrap] ERROR: Postgres not ready after 60s')
-    exit(1)
-"
+    print(f"[render-bootstrap] ERROR: Postgres not ready after 60s. Last error: {last_err}")
+    raise SystemExit(1)
+PYWAIT
 
-# Run Alembic migrations using the single Render DB user
-# Render provides DATABASE_URL as postgresql:// — we must prefix it with
-# +psycopg2 so SQLAlchemy uses psycopg2-binary (installed) not psycopg3 (not installed).
-PSYCOPG2_URL="${DATABASE_URL/postgresql:\/\//postgresql+psycopg2:\/\/}"
+# Run Alembic migrations using the same DB user/URL.
+# SQLAlchemy needs the postgresql+psycopg2:// driver prefix.
+PSYCOPG2_URL="$DATABASE_URL"
+case "$PSYCOPG2_URL" in
+  postgresql+psycopg2://*) ;;
+  postgresql://*) PSYCOPG2_URL="postgresql+psycopg2://${PSYCOPG2_URL#postgresql://}" ;;
+  postgres://*)   PSYCOPG2_URL="postgresql+psycopg2://${PSYCOPG2_URL#postgres://}" ;;
+esac
 export ALEMBIC_DATABASE_URL="$PSYCOPG2_URL"
 
 echo "[render-bootstrap] Running Alembic migrations..."
