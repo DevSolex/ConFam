@@ -36,6 +36,7 @@ echo "[render-bootstrap] Starting..."
 # - Supabase pooler/direct URLs may need sslmode=require; add it when missing.
 DATABASE_URL="$(python3 - <<'PYURL'
 import os
+import sys
 from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
 
 url = os.environ["DATABASE_URL"].strip()
