@@ -47,7 +47,7 @@ qs = parse_qs(parsed.query)
 if "supabase" in host and "sslmode" not in qs:
     qs["sslmode"] = ["require"]
     url = urlunparse(parsed._replace(query=urlencode(qs, doseq=True)))
-    print("[render-bootstrap] Added sslmode=require for Supabase host.", flush=True)
+    print("[render-bootstrap] Added sslmode=require for Supabase host.", file=sys.stderr, flush=True)
 print(url, end="")
 PYURL
 )"
