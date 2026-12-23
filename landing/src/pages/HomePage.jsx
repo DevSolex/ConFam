@@ -19,14 +19,23 @@ export default function HomePage() {
       <AnnouncementBar />
       <SiteHeader />
       <main id="main">
+        {/* A. Hero */}
         <Hero />
+        {/* B. The problem */}
         <WhatWeDo />
-        <WhatYouGet />
+        {/* C/D. Introducing ConFam */}
         <WhyWeBuiltIt />
-        <TrustSection />
+        {/* E. How it works */}
         <HowItWorks />
+        {/* F. Features */}
+        <WhatYouGet />
+        {/* G. Promotional / visual */}
+        <TrustSection />
+        {/* Pricing */}
         <Pricing />
+        {/* Built on */}
         <BuiltOn />
+        {/* H. Early access CTA */}
         <FinalCta />
       </main>
       <SiteFooter />
