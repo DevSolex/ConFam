@@ -1,39 +1,92 @@
-const chips = [
-  { label: "WhatsApp Cloud API" },
-  { label: "Paystack" },
-  { label: "Stellar", note: "coming soon" },
-  { label: "Lobstr", note: "coming soon" },
+// "Built on" — honest about the technology stack, no inflated claims
+
+const rails = [
+  { name: "WhatsApp", detail: "Business messaging" },
+  { name: "Paystack",  detail: "Card and bank payments" },
+  { name: "Nigeria",   detail: "NGN · first market" },
+  { name: "Ghana",     detail: "GHS · also supported" },
 ];
 
 export default function BuiltOn() {
   return (
-    <section className="section surface-raised" id="built-on">
+    <section
+      className="section"
+      id="built-on"
+      style={{ paddingBlock: "3rem" }}
+      aria-labelledby="built-on-heading"
+    >
       <div className="contain">
-        <span className="section-label">Built on</span>
-        <h2 className="section-heading">
-          Rails your buyers<br />already trust.
-        </h2>
-        <p className="section-sub">
-          ConFam doesn't ask anyone to learn a new way to pay. It sits on the
-          networks Nigerian and Ghanaian buyers and sellers use today.
+        <p
+          id="built-on-heading"
+          style={{
+            fontSize: "0.78rem",
+            fontWeight: 700,
+            letterSpacing: "0.1em",
+            textTransform: "uppercase",
+            color: "var(--ink-faint)",
+            textAlign: "center",
+            marginBottom: "1.5rem",
+          }}
+        >
+          Built for vendors in
         </p>
 
-        <div className="chip-row">
-          {chips.map(({ label, note }) => (
-            <span className="chip" key={label}>
-              {label}
-              {note && (
-                <span style={{
-                  fontSize:"0.75rem",
-                  color:"var(--text-faint)",
-                  borderLeft:"1px solid rgba(255,255,255,0.15)",
-                  paddingLeft:"0.5rem",
-                  fontWeight:500
-                }}>
-                  {note}
-                </span>
-              )}
-            </span>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "0.75rem",
+            justifyContent: "center",
+          }}
+          role="list"
+          aria-label="Supported platforms and markets"
+        >
+          {rails.map(({ name, detail }) => (
+            <div
+              key={name}
+              role="listitem"
+              style={{
+                background: "var(--white)",
+                border: "1px solid var(--border)",
+                borderRadius: "var(--radius)",
+                padding: "0.6rem 1.2rem",
+                display: "flex",
+                alignItems: "center",
+                gap: "0.6rem",
+                boxShadow: "var(--shadow-xs)",
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "50%",
+                  background: "var(--accent)",
+                  flexShrink: 0,
+                }}
+              />
+              <span
+                style={{
+                  fontFamily: "var(--font-heading)",
+                  fontWeight: 700,
+                  fontSize: "0.9rem",
+                  color: "var(--ink)",
+                }}
+              >
+                {name}
+              </span>
+              <span
+                style={{
+                  borderLeft: "1px solid var(--border)",
+                  paddingLeft: "0.6rem",
+                  fontSize: "0.8rem",
+                  color: "var(--ink-faint)",
+                }}
+              >
+                {detail}
+              </span>
+            </div>
           ))}
         </div>
       </div>
